@@ -3,108 +3,44 @@
   "coordinate_system": "MediaPipe Pose World Landmarks; origen al centro de caderas; sin traslación adicional.",
   "features": {
     "shoulder_hip_ankle_angle": {
-      "definition": "Ángulo en el centro de caderas entre hombros y tobillos.",
-      "formula": "angle(centro_hombros, centro_caderas, centro_tobillos)",
-      "units": "degrees",
-      "landmarks": [
-        "left_shoulder",
-        "right_shoulder",
-        "left_hip",
-        "right_hip",
-        "left_ankle",
-        "right_ankle"
-      ]
+      "definition": "shoulder hip ankle angle",
+      "formula": "shoulder_hip_ankle_angle",
+      "units": "degrees"
     },
     "shoulder_hip_knee_angle": {
-      "definition": "Ángulo en el centro de caderas entre hombros y rodillas.",
-      "formula": "angle(centro_hombros, centro_caderas, centro_rodillas)",
-      "units": "degrees",
-      "landmarks": [
-        "left_shoulder",
-        "right_shoulder",
-        "left_hip",
-        "right_hip",
-        "left_knee",
-        "right_knee"
-      ]
+      "definition": "shoulder hip knee angle",
+      "formula": "shoulder_hip_knee_angle",
+      "units": "degrees"
     },
     "hip_knee_ankle_angle": {
-      "definition": "Ángulo en el centro de rodillas entre caderas y tobillos.",
-      "formula": "angle(centro_caderas, centro_rodillas, centro_tobillos)",
-      "units": "degrees",
-      "landmarks": [
-        "left_hip",
-        "right_hip",
-        "left_knee",
-        "right_knee",
-        "left_ankle",
-        "right_ankle"
-      ]
+      "definition": "hip knee ankle angle",
+      "formula": "hip_knee_ankle_angle",
+      "units": "degrees"
     },
     "shoulder_elbow_wrist_angle": {
-      "definition": "Media de los ángulos izquierdo y derecho en los codos.",
-      "formula": "mean(angle(hombro, codo, muñeca) por lado)",
-      "units": "degrees",
-      "landmarks": [
-        "left_shoulder",
-        "right_shoulder",
-        "left_elbow",
-        "right_elbow",
-        "left_wrist",
-        "right_wrist"
-      ]
+      "definition": "shoulder elbow wrist angle",
+      "formula": "shoulder_elbow_wrist_angle",
+      "units": "degrees"
     },
     "elbow_shoulder_hip_angle": {
-      "definition": "Media de los ángulos izquierdo y derecho en los hombros.",
-      "formula": "mean(angle(codo, hombro, cadera) por lado)",
-      "units": "degrees",
-      "landmarks": [
-        "left_elbow",
-        "right_elbow",
-        "left_shoulder",
-        "right_shoulder",
-        "left_hip",
-        "right_hip"
-      ]
+      "definition": "elbow shoulder hip angle",
+      "formula": "elbow_shoulder_hip_angle",
+      "units": "degrees"
     },
     "head_neck_alignment": {
-      "definition": "Ángulo en los hombros entre el punto medio de orejas y caderas.",
-      "formula": "angle(centro_orejas, centro_hombros, centro_caderas)",
-      "units": "degrees",
-      "landmarks": [
-        "left_ear",
-        "right_ear",
-        "left_shoulder",
-        "right_shoulder",
-        "left_hip",
-        "right_hip"
-      ]
+      "definition": "head neck alignment",
+      "formula": "head_neck_alignment",
+      "units": "dimensionless"
     },
     "hip_deviation_norm": {
-      "definition": "Distancia 3D de caderas a la línea hombros-tobillos, dividida por longitud de torso.",
-      "formula": "distancia_punto_linea(caderas, hombros, tobillos) / distancia(hombros, caderas)",
-      "units": "torso_lengths",
-      "landmarks": [
-        "left_shoulder",
-        "right_shoulder",
-        "left_hip",
-        "right_hip",
-        "left_ankle",
-        "right_ankle"
-      ]
+      "definition": "hip deviation norm",
+      "formula": "hip_deviation_norm",
+      "units": "dimensionless"
     },
     "hip_vertical_deviation_norm": {
-      "definition": "Componente vertical del residuo caderas-línea hombros-tobillos, normalizada por longitud de torso.",
-      "formula": "abs(residuo_y(caderas, linea_hombros_tobillos)) / distancia(hombros, caderas)",
-      "units": "torso_lengths",
-      "landmarks": [
-        "left_shoulder",
-        "right_shoulder",
-        "left_hip",
-        "right_hip",
-        "left_ankle",
-        "right_ankle"
-      ]
+      "definition": "hip vertical deviation norm",
+      "formula": "hip_vertical_deviation_norm",
+      "units": "dimensionless"
     }
   },
   "temporal_aggregation": {
@@ -113,37 +49,13 @@
     "minimum_valid_frames_per_feature": 5,
     "resample_tolerance_ms": 100,
     "interpolation": "none",
-    "statistics": {
-      "mean": {
-        "definition": "Media aritmética de los valores válidos de la característica.",
-        "formula": "sum(values) / count(values)",
-        "units": "same_as_feature"
-      },
-      "std": {
-        "definition": "Desviación estándar poblacional de los valores válidos.",
-        "formula": "sqrt(mean((value - mean(values)) ** 2))",
-        "units": "same_as_feature"
-      },
-      "min": {
-        "definition": "Valor mínimo válido en la ventana.",
-        "formula": "min(values)",
-        "units": "same_as_feature"
-      },
-      "max": {
-        "definition": "Valor máximo válido en la ventana.",
-        "formula": "max(values)",
-        "units": "same_as_feature"
-      },
-      "range": {
-        "definition": "Diferencia entre el máximo y el mínimo válidos.",
-        "formula": "max(values) - min(values)",
-        "units": "same_as_feature"
-      },
-      "slope": {
-        "definition": "Pendiente OLS de la característica respecto al tiempo.",
-        "formula": "cov(time_seconds, values) / var(time_seconds)",
-        "units": "feature_units_per_second"
-      }
-    }
+    "statistics": [
+      "mean",
+      "std",
+      "min",
+      "max",
+      "range",
+      "slope"
+    ]
   }
 }
