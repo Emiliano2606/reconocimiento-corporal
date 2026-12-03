@@ -1,12 +1,10 @@
 {
   "exercise": "plank",
-  "algorithm": "random_forest",
+  "algorithm": "svm_rbf",
   "best_hyperparameters": {
-    "classifier__n_estimators": 250,
-    "classifier__min_samples_leaf": 1,
-    "classifier__max_features": "sqrt",
-    "classifier__max_depth": 3,
-    "classifier__class_weight": "balanced"
+    "classifier__gamma": 0.01,
+    "classifier__class_weight": null,
+    "classifier__C": 5.0
   },
   "features": [
     "shoulder_hip_ankle_angle_mean",
@@ -61,22 +59,22 @@
   "target": "label",
   "positive_class_for_metrics": "incorrect",
   "metrics": {
-    "accuracy": 0.6036363636363637,
-    "balanced_accuracy": 0.6216666666666667,
-    "precision_incorrect": 0.6599999999999999,
-    "recall_incorrect": 0.5766666666666667,
-    "f1_incorrect": 0.6114285714285714,
-    "f1_macro": 0.5957142857142858,
-    "roc_auc": 0.65,
-    "average_precision": 0.7431111111111111,
-    "accuracy_std": 0.40234847771634624,
-    "balanced_accuracy_std": 0.4104367592374413,
-    "precision_incorrect_std": 0.4219004621945798,
-    "recall_incorrect_std": 0.40338842598942054,
-    "f1_incorrect_std": 0.40788153542269534,
-    "f1_macro_std": 0.39782714828087967,
-    "roc_auc_std": 0.39703764165238653,
-    "average_precision_std": 0.30848534791225213
+    "accuracy": 0.8495098039215685,
+    "balanced_accuracy": 0.8865384615384615,
+    "precision_incorrect": 1.0,
+    "recall_incorrect": 0.7730769230769231,
+    "f1_incorrect": 0.8571428571428571,
+    "f1_macro": 0.8456654456654457,
+    "roc_auc": 0.9343269230769231,
+    "average_precision": 0.9647483888660358,
+    "accuracy_std": 0.158117682315978,
+    "balanced_accuracy_std": 0.11262731126420249,
+    "precision_incorrect_std": 0.0,
+    "recall_incorrect_std": 0.22525462252840495,
+    "f1_incorrect_std": 0.14677176197545183,
+    "f1_macro_std": 0.16208210590466746,
+    "roc_auc_std": 0.06193867756181518,
+    "average_precision_std": 0.035828905013992364
   },
   "cross_validation": {
     "strategy": "Nested StratifiedGroupKFold",
@@ -85,13 +83,12 @@
     "group_column": "participant_id",
     "seed": 42
   },
-  "samples": 28,
-  "participants": 7,
+  "samples": 59,
+  "participants": 12,
   "provisional_selection": true,
   "selection_limitations": [
-    "Solo 7 participantes; el umbral operativo es 12.",
-    "3 participantes aparecen con una sola clase."
+    "5 participantes aparecen con una sola clase."
   ],
-  "final_fit_group_cv_macro_f1": 0.6680952380952381,
-  "scaling_applied": false
+  "final_fit_group_cv_macro_f1": 0.8807155404981494,
+  "scaling_applied": true
 }
