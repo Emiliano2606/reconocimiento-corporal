@@ -59,22 +59,22 @@
   "target": "label",
   "positive_class_for_metrics": "incorrect",
   "metrics": {
-    "accuracy": 0.8495098039215685,
-    "balanced_accuracy": 0.8865384615384615,
+    "accuracy": 0.8207792207792208,
+    "balanced_accuracy": 0.8344444444444445,
     "precision_incorrect": 1.0,
-    "recall_incorrect": 0.7730769230769231,
-    "f1_incorrect": 0.8571428571428571,
-    "f1_macro": 0.8456654456654457,
-    "roc_auc": 0.9343269230769231,
-    "average_precision": 0.9647483888660358,
-    "accuracy_std": 0.158117682315978,
-    "balanced_accuracy_std": 0.11262731126420249,
+    "recall_incorrect": 0.6688888888888889,
+    "f1_incorrect": 0.7725506072874494,
+    "f1_macro": 0.8051641925326134,
+    "roc_auc": 0.8911111111111112,
+    "average_precision": 0.9304856254856254,
+    "accuracy_std": 0.14726093083610745,
+    "balanced_accuracy_std": 0.1427464297622765,
     "precision_incorrect_std": 0.0,
-    "recall_incorrect_std": 0.22525462252840495,
-    "f1_incorrect_std": 0.14677176197545183,
-    "f1_macro_std": 0.16208210590466746,
-    "roc_auc_std": 0.06193867756181518,
-    "average_precision_std": 0.035828905013992364
+    "recall_incorrect_std": 0.285492859524553,
+    "f1_incorrect_std": 0.2133265958330049,
+    "f1_macro_std": 0.15958670001892197,
+    "roc_auc_std": 0.08410292782736999,
+    "average_precision_std": 0.06477521630127993
   },
   "cross_validation": {
     "strategy": "Nested StratifiedGroupKFold",
@@ -83,12 +83,12 @@
     "group_column": "participant_id",
     "seed": 42
   },
-  "samples": 59,
+  "samples": 56,
   "participants": 12,
   "provisional_selection": true,
   "selection_limitations": [
     "5 participantes aparecen con una sola clase."
   ],
-  "final_fit_group_cv_macro_f1": 0.8807155404981494,
+  "final_fit_group_cv_macro_f1": 0.8019374193058404,
   "scaling_applied": true
 }

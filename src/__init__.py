@@ -1,1 +1,0 @@
-"""KineSight source package."""

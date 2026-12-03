@@ -5,11 +5,12 @@ Sistema de visión por computadora para evaluar en tiempo real la ejecución de
 ventana temporal: `correct` frente a `incorrect`. No diagnostica errores
 biomecánicos específicos ni sustituye una evaluación profesional.
 
-Los modelos seleccionados son **Random Forest** para Plank y **SVM RBF** para
-Hollow Body Hold. En validación cruzada anidada agrupada por participante,
-obtuvieron F1 macro de **0.596 ± 0.398** y **0.801 ± 0.268**, respectivamente.
-Las métricas son provisionales: los Gold contienen 7 y 9 participantes, y la
-variabilidad entre folds es alta.
+Los modelos se entrenan y seleccionan en
+[`notebooks_workflow/2_Entrenamiento.ipynb`](notebooks_workflow/2_Entrenamiento.ipynb).
+En la última ejecución documentada, el ganador fue **SVM RBF** para ambos
+ejercicios. La selección se marca provisional si algún participante aparece
+con una sola clase o hay menos de 12 participantes; por eso los resultados
+actuales siguen siendo experimentales.
 
 ## 1. Descripción general
 
@@ -21,7 +22,7 @@ trazabilidad, pero no se usan como predictores.
 
 | Ejercicio | Modelo seleccionado | F1 macro (media ± SD, outer OOF) | Recall `incorrect` |
 |---|---|---:|---:|
-| Plank | Random Forest | 0.596 ± 0.398 | 0.577 ± 0.403 |
+| Plank | SVM RBF | 0.805 ± 0.160 | 0.669 ± 0.285 |
 | Hollow Body Hold | SVM RBF | 0.801 ± 0.268 | 0.895 ± 0.174 |
 
 Las cifras se leen de los metadatos de los modelos y corresponden a las
@@ -48,42 +49,24 @@ KineSight/
 │       ├── hollow_body_features.parquet
 │       └── *_feature_dictionary.json
 ├── models/
-│   ├── pose/pose_landmarker.task
-│   ├── plank/{model.joblib,model_metadata.json}
-│   └── hollow_body/{model.joblib,model_metadata.json}
-├── notebooks/
-│   ├── 01_frames_extractor.ipynb
-│   ├── 02_silver_landmarks.ipynb
-│   ├── 03_gold_features.ipynb
-│   ├── 04_bronze_to_gold.ipynb
-│   ├── 05_model_training.ipynb
-│   └── metadata_creation.ipynb
-├── reports/
-│   ├── plank/
-│   └── hollow_body/
-├── src/
-│   ├── pipeline.py
-│   ├── pose/landmarks.py
-│   ├── preprocessing/{preparation.py,quality_control.py}
-│   ├── features/{geometry.py,biomechanics.py,temporal.py}
-│   ├── training/{experiment.py,train_plank.py,train_hollow_body.py}
-│   └── inference/{live_camera.py,temporal_buffer.py}
-├── tests/
-├── evaluate_plank.py
-├── evaluate_hollow_body.py
+│   └── pose/pose_landmarker.task
+├── notebooks_workflow/
+│   ├── 1_Procesamiento.ipynb
+│   ├── 2_Entrenamiento.ipynb
+│   ├── 3_Camara.ipynb
+│   └── modelos/
+│       ├── plank_model.joblib
+│       ├── plank_metadata.json
+│       ├── hollow_body_model.joblib
+│       └── hollow_body_metadata.json
 └── requirements.txt
 ```
 
-`src.preprocessing` crea y valida metadata y extrae imágenes; `src.pose`
-procesa los frames con MediaPipe; `src.features` contiene geometría 3D,
-características biomecánicas y agregación temporal compartida; `src.pipeline`
-coordina Bronze → Silver → Gold; `src.training` compara y entrena modelos; y
-`src.inference` implementa captura, cálculo de características, buffer y
-predicción en cámara. `tests` cubre esos cálculos, las entradas, inferencia,
-artefactos y consistencia Gold/Silver.
-
-Los directorios `src/exercises/` y `src/visualization/` existen como estructura
-reservada, pero no contienen lógica activa en este entregable.
+`notebooks_workflow/` contiene el flujo lineal vigente: procesamiento Bronze →
+Silver → Gold, entrenamiento/evaluación y cámara en vivo. El notebook de
+entrenamiento guarda un clasificador por ejercicio en
+`notebooks_workflow/modelos/`; el notebook de cámara carga el artefacto según
+el ejercicio seleccionado.
 
 ## 3. Instalación y configuración
 
@@ -410,7 +393,7 @@ No se usan como predictores:
 - Contadores `*_valid_frames`.
 - `error_type`.
 
-El entrenamiento vive en `src/training/experiment.py`.
+El entrenamiento vive en `notebooks_workflow/2_Entrenamiento.ipynb`.
 
 Las transformaciones finales son:
 
@@ -437,17 +420,18 @@ La validación usa `StratifiedGroupKFold`, agrupado por `participant_id`:
 Los modelos comparados son Logistic Regression, SVM RBF, Random Forest,
 Extra Trees, HistGradientBoosting y XGBoost.
 
-Los artefactos finales se guardan en:
+Los artefactos finales se guardan en `notebooks_workflow/modelos/`:
 
 ```text
-models/plank/model.joblib
-models/plank/model_metadata.json
-models/hollow_body/model.joblib
-models/hollow_body/model_metadata.json
+plank_model.joblib
+plank_metadata.json
+hollow_body_model.joblib
+hollow_body_metadata.json
 ```
 
-La metadata conserva el orden exacto de las características, hiperparámetros,
-métricas, datos de validación y versiones de librerías.
+La metadata conserva el orden exacto de las características, el algoritmo,
+los hiperparámetros, las métricas de validación, los participantes y si la
+selección es provisional. La notebook de cámara carga estos mismos artefactos.
 
 
 ## 5. Metodología de entrenamiento y validación
@@ -469,93 +453,56 @@ selección prioriza F1 macro y, como desempate, recall `incorrect`, Balanced
 Accuracy y menor desviación estándar entre folds.
 
 La imputación ocurre dentro de cada fold para evitar ajustar el preprocesamiento
-con información de validación. Los reportes contienen resultados iniciales y
-anidados por separado; las tablas siguientes son la comparación inicial
-agrupada (sin tuning), y la tabla de modelos finales usa las métricas outer OOF
-del tuning anidado.
+con información de validación. La notebook realiza la comparación inicial
+agrupada y muestra la comparación anidada de los dos finalistas. También
+calcula la matriz de confusión y accuracy, precision, recall y F1 del ganador
+usando las predicciones OOF agregadas. Estas métricas agregadas pueden diferir
+de la media de métricas calculadas fold por fold.
 
 ## 6. Resultados experimentales y selección de modelos
 
-Valores redondeados a tres decimales; cada celda muestra media ± desviación
-estándar de los folds de la comparación inicial agrupada. La clase positiva de
-recall es `incorrect`.
+Los resultados cambian cuando se actualiza Gold y se vuelve a entrenar. La
+última ejecución registrada seleccionó SVM RBF para ambos ejercicios:
 
-### Plank — comparación inicial
-
-| Modelo | F1 Macro | Recall incorrect | Balanced Accuracy | ROC-AUC |
-|---|---:|---:|---:|---:|
-| Logistic Regression | 0.541 ± 0.311 | 0.617 ± 0.439 | 0.625 ± 0.306 | 0.647 ± 0.415 |
-| SVM RBF | 0.514 ± 0.234 | 0.603 ± 0.370 | 0.585 ± 0.185 | 0.620 ± 0.391 |
-| Random Forest | 0.668 ± 0.386 | 0.710 ± 0.413 | 0.688 ± 0.396 | 0.693 ± 0.423 |
-| Extra Trees | 0.404 ± 0.304 | 0.710 ± 0.413 | 0.455 ± 0.292 | 0.660 ± 0.416 |
-| HistGradientBoosting | 0.243 ± 0.060 | 0.600 ± 0.548 | 0.500 ± 0.000 | 0.500 ± 0.000 |
-| XGBoost | 0.559 ± 0.380 | 0.537 ± 0.385 | 0.585 ± 0.397 | 0.667 ± 0.412 |
-
-[CSV de comparación](reports/plank/cv_initial_model_comparison.csv) ·
-[gráfica F1 macro](reports/plank/cv_initial_f1_macro.png) ·
-[gráfica nested CV](reports/plank/nested_cv_f1_macro.png)
-
-### Hollow Body Hold — comparación inicial
-
-| Modelo | F1 Macro | Recall incorrect | Balanced Accuracy | ROC-AUC |
-|---|---:|---:|---:|---:|
-| Logistic Regression | 0.654 ± 0.217 | 0.637 ± 0.323 | 0.760 ± 0.129 | 0.806 ± 0.147 |
-| SVM RBF | 0.779 ± 0.243 | 0.835 ± 0.304 | 0.850 ± 0.150 | 0.863 ± 0.130 |
-| Random Forest | 0.663 ± 0.326 | 0.835 ± 0.304 | 0.709 ± 0.291 | 0.828 ± 0.273 |
-| Extra Trees | 0.792 ± 0.255 | 0.835 ± 0.304 | 0.865 ± 0.162 | 0.852 ± 0.231 |
-| HistGradientBoosting | 0.621 ± 0.213 | 0.724 ± 0.267 | 0.709 ± 0.177 | 0.848 ± 0.122 |
-| XGBoost | 0.505 ± 0.156 | 0.568 ± 0.349 | 0.587 ± 0.164 | 0.741 ± 0.196 |
-
-[CSV de comparación](reports/hollow_body/cv_initial_model_comparison.csv) ·
-[gráfica F1 macro](reports/hollow_body/cv_initial_f1_macro.png) ·
-[gráfica nested CV](reports/hollow_body/nested_cv_f1_macro.png)
-
-### Modelos finales y análisis de errores
-
-| Ejercicio | Algoritmo y parámetros del artefacto | F1 Macro outer OOF | Recall incorrect | Balanced Accuracy | ROC-AUC |
+| Ejercicio | Modelo y parámetros | Ventanas | Participantes | F1 macro outer OOF (media ± SD) | Recall `incorrect` (media ± SD) |
 |---|---|---:|---:|---:|---:|
-| Plank | Random Forest: `n_estimators=250`, `max_depth=3`, `min_samples_leaf=1`, `max_features=sqrt`, `class_weight=balanced` | 0.596 ± 0.398 | 0.577 ± 0.403 | 0.622 ± 0.410 | 0.650 ± 0.397 |
-| Hollow Body Hold | SVM RBF: `C=0.5`, `gamma=scale`, `class_weight=balanced` | 0.801 ± 0.268 | 0.895 ± 0.174 | 0.810 ± 0.288 | 0.850 ± 0.149 |
+| Plank | SVM RBF (`C=5.0`, `gamma=0.01`, sin pesos de clase) | 56 | 12 | 0.805 ± 0.160 | 0.669 ± 0.285 |
+| Hollow Body Hold | SVM RBF (`C=0.5`, `gamma=scale`, pesos balanceados) | 78 | 9 | 0.801 ± 0.268 | 0.895 ± 0.174 |
 
-Los hiperparámetros se leen de `model_metadata.json`; Random Forest no usa
-escalado y SVM sí. Las métricas son de los cinco folds externos de la validación
-anidada, calculadas sobre ventanas no vistas de participantes separados.
-Metadatos completos: [modelo Plank](models/plank/model_metadata.json) ·
-[modelo Hollow Body Hold](models/hollow_body/model_metadata.json).
+La notebook de entrenamiento presenta una matriz de confusión y métricas
+clásicas para cada ganador, calculadas con sus predicciones OOF agregadas.
+Filas de la matriz = clase real; columnas = clase predicha:
 
-Para Plank, las cinco mayores importancias impurity-based reportadas son
-`hip_deviation_norm_max` (0.078), `shoulder_hip_ankle_angle_mean` (0.072),
-`hip_deviation_norm_mean` (0.071), `shoulder_hip_ankle_angle_max` (0.059) y
-`hip_vertical_deviation_norm_mean` (0.059). Son asociaciones del Random Forest,
-no explicaciones causales. El CSV completo está en
-[`reports/plank/feature_importance.csv`](reports/plank/feature_importance.csv).
-Para el SVM RBF de Hollow Body no se genera una importancia nativa por
-característica.
+| Ejercicio | Real / predicho | `correct` | `incorrect` |
+|---|---|---:|---:|
+| Plank | `correct` | 21 | 0 |
+| Plank | `incorrect` | 10 | 25 |
+| Hollow Body Hold | `correct` | 26 | 7 |
+| Hollow Body Hold | `incorrect` | 5 | 40 |
 
-En las matrices outer-OOF, Plank tuvo **5 falsos negativos**: ventanas
-`incorrect` clasificadas como `correct` (5 de 14 incorrectas). Hollow Body
-también tuvo **5 falsos negativos** (5 de 45 incorrectas). Estos errores
-reflejan los recalls de 0.577 y 0.895. Las matrices no identifican qué error
-biomecánico ocurrió; `error_type` está completamente vacío.
+Las métricas clásicas sobre las mismas predicciones OOF agregadas son:
 
-![Matriz de confusión Plank](reports/plank/confusion_matrix.png)
+| Ejercicio | Accuracy | Precision `incorrect` | Recall `incorrect` | F1 `incorrect` | F1 macro |
+|---|---:|---:|---:|---:|---:|
+| Plank | 0.821 | 1.000 | 0.714 | 0.833 | 0.821 |
+| Hollow Body Hold | 0.846 | 0.851 | 0.889 | 0.870 | 0.841 |
 
-![Curvas ROC y Precision-Recall Plank](reports/plank/roc_pr_curves.png)
-
-![Matriz de confusión Hollow Body Hold](reports/hollow_body/confusion_matrix.png)
-
-![Curvas ROC y Precision-Recall Hollow Body Hold](reports/hollow_body/roc_pr_curves.png)
+La selección se marca provisional si hay menos de 12 participantes o si algún
+participante aparece con una sola clase. En esta ejecución Plank tiene cinco
+participantes con una sola clase y Hollow Body Hold tiene nueve participantes,
+cinco de ellos con una sola clase. Las matrices y métricas se recalculan al
+ejecutar [`2_Entrenamiento.ipynb`](notebooks_workflow/2_Entrenamiento.ipynb);
+no representan una validación clínica ni garantizan generalización a nuevas
+poblaciones.
 
 ## 7. Guía de ejecución
 
-Ejecutar desde la raíz y con el entorno virtual activado. El entrenamiento lee
-los Parquet Gold, compara los seis algoritmos y actualiza
-`models/<exercise>/` y `reports/<exercise>/`:
-
-```powershell
-python -m src.training.train_plank
-python -m src.training.train_hollow_body
-```
+Ejecuta `notebooks_workflow/2_Entrenamiento.ipynb` desde la raíz del proyecto
+después de generar los Parquet Gold. Compara los seis algoritmos, selecciona un
+ganador por ejercicio y guarda sus archivos `*_model.joblib` y
+`*_metadata.json` en `notebooks_workflow/modelos/`. Al final muestra la
+comparación anidada, la matriz de confusión OOF y las métricas clásicas finales
+de cada ganador.
 
 Para regenerar Bronze → Silver → Gold se necesitan los videos originales,
 ausentes de Git. La fase `all` ejecuta preparación, landmarks y features. En
@@ -571,24 +518,19 @@ Las imágenes de frames se generan a 7 FPS; las ventanas Gold usan los valores
 documentados en la sección 4. `python -m src.pipeline --help` muestra opciones
 para ejecutar cada fase por separado.
 
-Para inferencia en cámara:
-
-```powershell
-python evaluate_plank.py
-python evaluate_hollow_body.py
-```
-
-La cámara predeterminada es el índice OpenCV `0`; se puede cambiar, por ejemplo,
-con `python evaluate_plank.py --camera 1`. La ventana muestra si la pose fue
+Para inferencia, ejecuta `notebooks_workflow/3_Camara.ipynb` y selecciona
+`plank` o `hollow_body` en la variable `EXERCISE`. Cada ejecución carga un solo
+modelo desde `notebooks_workflow/modelos/`. La ventana muestra si la pose fue
 detectada, el estado de calidad y la etiqueta predicha. Se requiere una pose
 completa y características válidas: visibility y presence usan umbral **0.5**
 cuando el campo está disponible; si un valor requerido falta o la ventana no
 alcanza el mínimo por característica, no se emite una predicción. El buffer en
 vivo contiene 2 segundos a 5 FPS (10 muestras) y exige al menos 5 muestras
 válidas por característica. La etiqueta se estabiliza por voto mayoritario de
-hasta las últimas 5 predicciones; el historial se borra al perder la pose o la
-calidad. Presiona **Q** para cerrar la aplicación. La interfaz marca los
-modelos como experimentales y no presenta porcentajes de confianza.
+hasta las últimas 5 predicciones; ese historial se borra al perder la pose o la
+calidad. Presiona **Q** para cerrar la aplicación. La interfaz marca como
+experimental el modelo cuya metadata indica una selección provisional y no
+presenta porcentajes de confianza.
 
 ## 8. Pruebas y validación del sistema
 
@@ -604,14 +546,9 @@ de etiquetas, entrada de video/metadata, buffer temporal, estabilización de
 predicciones, ciclo de vida de la cámara, compatibilidad del candidato XGBoost
 y carga/predicción con los artefactos finales.
 
-`_validate_splits` y el tuning anidado comprueban que no haya participantes
-compartidos entre train y validación; `reports/<exercise>/dataset_audit.json`
-guarda los folds y el solapamiento auditado. La prueba
-[`test_gold_inference_consistency.py`](tests/test_gold_inference_consistency.py)
-reconstruye ventanas desde Silver con el extractor biomecánico y el agregador
-temporal compartidos y compara sus estadísticas con Gold, comprobando
-consistencia entre el cálculo de entrenamiento y serving. También se prueba
-que los modelos guardados respeten el orden de características de metadata.
+La notebook de entrenamiento verifica que no haya participantes compartidos
+entre train y validación, y guarda el orden de características en la metadata
+para que la notebook de cámara entregue las mismas columnas al modelo.
 
 Los comandos de ayuda del pipeline y de ambos evaluadores fueron ejecutados
 durante la revisión. El CLI de cámara se validó sin iniciar captura; no se
@@ -619,10 +556,9 @@ dispuso de una cámara física para probar inferencia visual de extremo a extrem
 
 ## 9. Limitaciones conocidas y trabajo futuro
 
-* El tamaño muestral es reducido: 7 participantes Plank y 9 Hollow Body, menor
-  al umbral operativo de 12 participantes configurado por el experimento.
-  Tres participantes Plank y cinco Hollow Body aparecen con una sola clase;
-  la variabilidad entre folds es alta.
+* El tamaño muestral es reducido: 12 participantes Plank y 9 Hollow Body.
+  Cinco participantes de cada ejercicio aparecen con una sola clase; la
+  variabilidad entre folds es alta y la selección se marca provisional.
 * Las vistas de cámara y condiciones de captura son limitadas. La posición,
   iluminación, oclusiones y visibilidad pueden impedir la extracción o
   degradar las características.
