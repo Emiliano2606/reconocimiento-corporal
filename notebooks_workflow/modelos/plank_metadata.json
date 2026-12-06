@@ -2,9 +2,9 @@
   "exercise": "plank",
   "algorithm": "svm_rbf",
   "best_hyperparameters": {
-    "classifier__gamma": 0.01,
-    "classifier__class_weight": null,
-    "classifier__C": 5.0
+    "classifier__gamma": "scale",
+    "classifier__class_weight": "balanced",
+    "classifier__C": 0.1
   },
   "features": [
     "shoulder_hip_ankle_angle_mean",
@@ -59,26 +59,27 @@
   "target": "label",
   "positive_class_for_metrics": "incorrect",
   "metrics": {
-    "accuracy": 0.8207792207792208,
-    "balanced_accuracy": 0.8344444444444445,
-    "precision_incorrect": 1.0,
-    "recall_incorrect": 0.6688888888888889,
-    "f1_incorrect": 0.7725506072874494,
-    "f1_macro": 0.8051641925326134,
-    "roc_auc": 0.8911111111111112,
-    "average_precision": 0.9304856254856254,
-    "accuracy_std": 0.14726093083610745,
-    "balanced_accuracy_std": 0.1427464297622765,
-    "precision_incorrect_std": 0.0,
-    "recall_incorrect_std": 0.285492859524553,
-    "f1_incorrect_std": 0.2133265958330049,
-    "f1_macro_std": 0.15958670001892197,
-    "roc_auc_std": 0.08410292782736999,
-    "average_precision_std": 0.06477521630127993
+    "accuracy": 0.823515406162465,
+    "balanced_accuracy": 0.839520202020202,
+    "precision_incorrect": 0.9266666666666667,
+    "recall_incorrect": 0.7957070707070707,
+    "f1_incorrect": 0.8405369751021926,
+    "f1_macro": 0.8137100459926547,
+    "roc_auc": 0.8882575757575758,
+    "average_precision": 0.9446551487727959,
+    "accuracy_std": 0.03438369645205694,
+    "balanced_accuracy_std": 0.04222347576796547,
+    "precision_incorrect_std": 0.1011050059206873,
+    "recall_incorrect_std": 0.15867048022157598,
+    "f1_incorrect_std": 0.052668937355313986,
+    "f1_macro_std": 0.034593810666382306,
+    "roc_auc_std": 0.11171031896256535,
+    "average_precision_std": 0.059032657342095424
   },
   "cross_validation": {
     "strategy": "Nested StratifiedGroupKFold",
     "outer_folds": 5,
+    "split_seed": 42,
     "inner_folds": 3,
     "group_column": "participant_id",
     "seed": 42
@@ -89,6 +90,6 @@
   "selection_limitations": [
     "5 participantes aparecen con una sola clase."
   ],
-  "final_fit_group_cv_macro_f1": 0.8019374193058404,
+  "final_fit_group_cv_macro_f1": 0.7926373626373626,
   "scaling_applied": true
 }
