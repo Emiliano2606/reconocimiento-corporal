@@ -395,7 +395,7 @@
     "                        (20, 66), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (90, 220, 110) if pose_detected else (60, 120, 255), 2)\n",
     "            cv2.putText(image, status[:90], (20, 90), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)\n",
     "            cv2.putText(image, 'Presiona Q para salir', (16, image.shape[0] - 18), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)\n",
-    "            cv2.imshow('KineSight - {}'.format(EXERCISE), image)\n",
+    "            cv2.imshow('Reconocimiento Corporal - {}'.format(EXERCISE), image)\n",
     "            # Detecta Q para terminar la captura.\n",
     "            if cv2.waitKey(1) & 0xFF == ord('q'):\n",
     "                break\n",

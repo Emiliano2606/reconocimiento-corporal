@@ -1,4 +1,4 @@
-# KineSight
+# Reconocimiento Corporal
 
 Sistema de visión por computadora para evaluar en tiempo real la ejecución de
 **Plank** y **Hollow Body Hold**. El alcance actual es clasificación binaria por
@@ -32,7 +32,7 @@ validación clínica ni garantizan generalización a nuevas poblaciones.
 ## 2. Arquitectura del proyecto
 
 ```text
-KineSight/
+reconocimiento-corporal/
 ├── data/
 │   ├── bronze/
 │   │   ├── metadata/
@@ -78,8 +78,8 @@ para la evaluación en vivo. La cámara física no se ha validado en esta
 documentación.
 
 ```powershell
-git clone https://github.com/gamerOZZY/KineSight.git
-cd KineSight
+git clone https://github.com/Emiliano2606/reconocimiento-corporal.git
+cd reconocimiento-corporal
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
